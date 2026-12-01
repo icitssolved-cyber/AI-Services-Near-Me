@@ -1,0 +1,64 @@
+name: Build, Test & Deploy to Cloud Run
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify:
+    name: Lint, Unit Tests & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: TypeScript check
+        run: npm run lint
+
+      - name: Validate Firestore security rules
+        run: npx eslint firestore.rules
+
+      - name: Run unit tests
+        run: npx --yes tsx --test src/utils/logic.test.ts
+
+      - name: Build production bundle
+        run: npm run build
+
+  deploy-cloud-run:
+    name: Deploy to Google Cloud Run
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Deploy to Cloud Run
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ai-services-near-me
+          region: ${{ vars.GCP_REGION || 'us-east1' }}
+          source: .
+          flags: >-
+            --allow-unauthenticated
+            --set-env-vars=NODE_ENV=production,APP_URL=${{ vars.APP_URL || 'https://aiservicesnearme.com' }}

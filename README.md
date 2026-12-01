@@ -70,6 +70,14 @@ This project is preconfigured for production deployment using native Node 22 (`n
      --set-env-vars "NODE_ENV=production,APP_URL=https://aiservicesnearme.com"
    ```
 
+### Option C: Publish to GitHub & Auto-Deploy with GitHub Actions
+1. Click the **Save to GitHub** icon in the AI Studio toolbar to push this project to a new or existing GitHub repository.
+2. Every push and pull request to `main` automatically runs `.github/workflows/ci-deploy.yml` (TypeScript check, `firestore.rules` ESLint validation, unit tests, and production build).
+3. To enable automatic Google Cloud Run deploys on every push to `main`, add the following in your GitHub repository under **Settings → Secrets and variables → Actions**:
+   - **Repository Variable** `GCP_PROJECT_ID`: your Google Cloud project ID (e.g., `gen-lang-client-0203721111`)
+   - **Repository Variable** `APP_URL`: `https://aiservicesnearme.com`
+   - **Repository Secret** `GCP_SA_KEY`: JSON key for a Google Cloud service account with Cloud Run Admin, Cloud Build Editor, Artifact Registry Writer, and Service Account User roles.
+
 ### Custom Domain & Authentication Setup
 1. Map `aiservicesnearme.com` (and `www.aiservicesnearme.com`) in **Cloud Run -> Domain Mappings** and set `APP_URL="https://aiservicesnearme.com"`.
 2. Add `aiservicesnearme.com` and your Cloud Run URL to **Firebase Console -> Authentication -> Settings -> Authorized domains** so Google Sign-In works on `/admin`.
