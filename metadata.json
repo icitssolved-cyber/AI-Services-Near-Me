@@ -1,0 +1,6 @@
+{
+  "name": "AI Services Near Me",
+  "description": "Artificial Intelligence. Real Business Solutions. Done-for-you AI customer acquisition, automated follow-up, AI video generation, and Automotive AI BDC solutions by IC Solutions Inc., serving businesses nationwide from Phoenixville, Pennsylvania.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

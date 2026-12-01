@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="24" fill="#FFFFFF"/>
+  <!-- Blue orbital arc -->
+  <path d="M27 56C25 32 45 14 70 20" stroke="url(#arcGrad)" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Bold AI Monogram: Letter A -->
+  <path d="M18 92L46 31H63L77 92H61L58 76H39L32 92H18ZM45 63H56L52.5 46L45 63Z" fill="#071426"/>
+  <!-- Circuit traces inside A -->
+  <path d="M27 83L41 59H50" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="53.5" cy="59" r="3.8" fill="#071426" stroke="#FFFFFF" stroke-width="2.8"/>
+  <path d="M35 83L45 68H54" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="57" cy="68" r="3.4" fill="#071426" stroke="#FFFFFF" stroke-width="2.6"/>
+  <!-- Letter I pillar with V-notch for location pin -->
+  <path d="M72 34L84 48L95 34L99 36L93 92H73L70 36L72 34Z" fill="#071426"/>
+  <!-- Rising cyan bar chart inside base of I -->
+  <rect x="75" y="76" width="5" height="10" rx="1" fill="#00D4FF"/>
+  <rect x="82" y="70" width="5" height="16" rx="1" fill="#00D4FF"/>
+  <rect x="89" y="63" width="5" height="23" rx="1" fill="#00D4FF"/>
+  <!-- Location pin above I -->
+  <path d="M84 12C76.8 12 71 17.8 71 25C71 33.8 84 44.5 84 44.5C84 44.5 97 33.8 97 25C97 17.8 91.2 12 84 12Z" fill="#00A6E0"/>
+  <circle cx="84" cy="24.5" r="5" fill="#FFFFFF"/>
+  <!-- Cyan upward growth arrow swoosh with white separation halo -->
+  <path d="M24 67C13 78 21 90 48 81C72 73 91 58 103 45" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+  <path d="M24 67C13 78 21 90 48 81C72 73 91 58 103 45" stroke="url(#swooshGrad)" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M92 42L111 36L106 55L92 42Z" fill="#00C8FF" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="arcGrad" x1="25" y1="54" x2="68" y2="18" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#00A6E0"/>
+    </linearGradient>
+    <linearGradient id="swooshGrad" x1="18" y1="84" x2="106" y2="42" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00D4FF"/>
+      <stop offset="1" stop-color="#00A6E0"/>
+    </linearGradient>
+  </defs>
+</svg>

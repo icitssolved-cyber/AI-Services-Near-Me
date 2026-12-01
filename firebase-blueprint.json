@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "Consultation request, general contact inquiry, or assessment lead submitted by a prospective business client.",
+      "type": "object",
+      "properties": {
+        "leadCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^LEAD-[A-Z0-9\\-]+$" },
+        "leadType": { "type": "string", "enum": ["consultation", "contact", "assessment"] },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lastName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "companyName": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "website": { "type": "string", "maxLength": 240 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "interestedServices": { "type": "array", "description": "Up to 15 selected AI services" },
+        "primaryChallenge": { "type": "string", "maxLength": 1000 },
+        "preferredContactMethod": { "type": "string", "enum": ["phone", "email", "text", "either"] },
+        "preferredDate": { "type": "string", "maxLength": 32 },
+        "preferredTime": { "type": "string", "maxLength": 32 },
+        "additionalInfo": { "type": "string", "maxLength": 2000 },
+        "serviceInquiryConsent": { "type": "boolean" },
+        "marketingConsent": { "type": "boolean" },
+        "consentTimestamp": { "type": "string", "maxLength": 64 },
+        "sourcePage": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["new", "contacted", "qualified", "proposal_sent", "converted", "archived"] },
+        "temperature": { "type": "string", "enum": ["unclassified", "hot", "warm", "cold"] },
+        "appointmentStatus": { "type": "string", "enum": ["none", "pending", "confirmed", "rescheduled", "completed", "cancelled"] },
+        "followUpDate": { "type": "string", "maxLength": 32 },
+        "internalNotes": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "leadCode",
+        "leadType",
+        "firstName",
+        "lastName",
+        "phone",
+        "email",
+        "industry",
+        "interestedServices",
+        "preferredContactMethod",
+        "serviceInquiryConsent",
+        "marketingConsent",
+        "consentTimestamp",
+        "sourcePage",
+        "status",
+        "temperature",
+        "appointmentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoProjectRequest": {
+      "title": "VideoProjectRequest",
+      "description": "AI video production project inquiry submitted via the AI Video Generation page.",
+      "type": "object",
+      "properties": {
+        "requestCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^VID-[A-Z0-9\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "website": { "type": "string", "maxLength": 240 },
+        "videoType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "videoDuration": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "targetAudience": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "preferredPlatform": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "projectDescription": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "desiredCompletionDate": { "type": "string", "maxLength": 32 },
+        "referenceMaterial": { "type": "string", "maxLength": 500 },
+        "serviceInquiryConsent": { "type": "boolean" },
+        "marketingConsent": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["new", "reviewing", "quoted", "in_production", "completed", "archived"] },
+        "internalNotes": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "requestCode",
+        "customerName",
+        "businessName",
+        "email",
+        "phone",
+        "videoType",
+        "videoDuration",
+        "targetAudience",
+        "preferredPlatform",
+        "projectDescription",
+        "serviceInquiryConsent",
+        "marketingConsent",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WaitlistEntry": {
+      "title": "WaitlistEntry",
+      "description": "Waitlist registration for an upcoming AI product in the marketplace.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "companyName": { "type": "string", "maxLength": 140 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "serviceInquiryConsent": { "type": "boolean" },
+        "marketingConsent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "productId",
+        "productName",
+        "fullName",
+        "email",
+        "serviceInquiryConsent",
+        "marketingConsent",
+        "createdAt"
+      ]
+    },
+    "ManagedService": {
+      "title": "ManagedService",
+      "description": "Admin-managed service catalog overrides and custom AI service entries.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "availability": { "type": "string", "enum": ["available_now", "under_development", "consultation_only"] },
+        "shortDescription": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "availability", "shortDescription", "featured", "sortOrder", "updatedAt"]
+    },
+    "MarketplaceProduct": {
+      "title": "MarketplaceProduct",
+      "description": "Scalable AI product or digital offering listed in the AI Products Marketplace.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "features": { "type": "array", "description": "Up to 12 feature bullets" },
+        "priceDisplay": { "type": "string", "maxLength": 80 },
+        "subscriptionFrequency": { "type": "string", "enum": ["one_time", "monthly", "annual", "custom", "tbd"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "demoVideoUrl": { "type": "string", "maxLength": 500 },
+        "availabilityStatus": { "type": "string", "enum": ["coming_soon", "waitlist", "consultation_available", "available"] },
+        "checkoutEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "description", "features", "priceDisplay", "subscriptionFrequency", "availabilityStatus", "checkoutEnabled", "updatedAt"]
+    },
+    "PortfolioVideo": {
+      "title": "PortfolioVideo",
+      "description": "Admin-managed AI video portfolio item or embed.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "embedUrl": { "type": "string", "maxLength": 500 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "duration": { "type": "string", "maxLength": 32 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "description", "published", "createdAt", "updatedAt"]
+    },
+    "BlogArticle": {
+      "title": "BlogArticle",
+      "description": "SEO-focused educational resource article managed by administrators.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "excerpt": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "content": { "type": "string", "minLength": 50, "maxLength": 30000 },
+        "readTime": { "type": "string", "maxLength": 32 },
+        "relatedServiceSlug": { "type": "string", "maxLength": 100 },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "publishedDate": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "category", "excerpt", "content", "readTime", "featured", "published", "publishedDate", "updatedAt"]
+    },
+    "VerifiedTestimonial": {
+      "title": "VerifiedTestimonial",
+      "description": "Customer testimonial published only after explicit administrator verification.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "companyName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "quote": { "type": "string", "minLength": 20, "maxLength": 1200 },
+        "serviceUsed": { "type": "string", "maxLength": 120 },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "role", "companyName", "quote", "verified", "createdAt", "updatedAt"]
+    },
+    "PublicContent": {
+      "title": "PublicContent",
+      "description": "Publicly readable site settings (contact details, pricing configuration, legal document drafts, public analytics tags).",
+      "type": "object",
+      "properties": {
+        "sectionKey": { "type": "string", "enum": ["contact_info", "pricing_config", "legal_docs", "analytics_public"] },
+        "payload": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sectionKey", "payload", "updatedAt"]
+    },
+    "AdminIntegration": {
+      "title": "AdminIntegration",
+      "description": "Admin-only integration settings for Google Calendar, Calendly, CRM platforms, and email notification preferences.",
+      "type": "object",
+      "properties": {
+        "integrationKey": { "type": "string", "enum": ["calendar_booking", "crm_sync", "email_notifications", "payments_config"] },
+        "enabled": { "type": "boolean" },
+        "provider": { "type": "string", "maxLength": 80 },
+        "endpointOrUrl": { "type": "string", "maxLength": 400 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["integrationKey", "enabled", "provider", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator directory keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Private customer consultation, contact, and assessment leads. Public create only; admin-only read/update/delete."
+    },
+    "/videoRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/VideoProjectRequest" },
+      "description": "Private AI video project inquiries. Public create only; admin-only read/update/delete."
+    },
+    "/waitlistEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/WaitlistEntry" },
+      "description": "Private AI product waitlist signups. Public create only; admin-only read/update/delete."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ManagedService" },
+      "description": "Publicly readable AI service catalog entries managed by administrators."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/MarketplaceProduct" },
+      "description": "Publicly readable AI Products Marketplace catalog managed by administrators."
+    },
+    "/portfolioVideos/{videoId}": {
+      "schema": { "$ref": "#/entities/PortfolioVideo" },
+      "description": "Publicly readable AI video portfolio entries managed by administrators."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/BlogArticle" },
+      "description": "Educational resource articles. Published articles are public; drafts and writes are admin-only."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/VerifiedTestimonial" },
+      "description": "Customer testimonials. Only verified testimonials are readable publicly; all writes are admin-only."
+    },
+    "/publicContent/{docId}": {
+      "schema": { "$ref": "#/entities/PublicContent" },
+      "description": "Public site settings (contact info, pricing tiers, legal document drafts, public analytics tags). Admin-only writes."
+    },
+    "/adminIntegrations/{docId}": {
+      "schema": { "$ref": "#/entities/AdminIntegration" },
+      "description": "Private administrator integration settings (Calendar, Calendly, CRM, Email notifications, Payment config). Admin-only read/write."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator membership records."
+    }
+  }
+}

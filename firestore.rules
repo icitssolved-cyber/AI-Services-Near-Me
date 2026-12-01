@@ -1,0 +1,452 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'icitssolved@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || (val[0] is string && val[0].size() <= 120));
+    }
+
+    // Validation blueprint: Lead
+    function isValidLeadData(data) {
+      return data.keys().hasAll([
+          'leadCode', 'leadType', 'firstName', 'lastName', 'companyName',
+          'phone', 'email', 'website', 'industry', 'interestedServices',
+          'primaryChallenge', 'preferredContactMethod', 'preferredDate', 'preferredTime',
+          'additionalInfo', 'serviceInquiryConsent', 'marketingConsent',
+          'consentTimestamp', 'sourcePage', 'status', 'temperature',
+          'appointmentStatus', 'followUpDate', 'internalNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'leadCode', 'leadType', 'firstName', 'lastName', 'companyName',
+          'phone', 'email', 'website', 'industry', 'interestedServices',
+          'primaryChallenge', 'preferredContactMethod', 'preferredDate', 'preferredTime',
+          'additionalInfo', 'serviceInquiryConsent', 'marketingConsent',
+          'consentTimestamp', 'sourcePage', 'status', 'temperature',
+          'appointmentStatus', 'followUpDate', 'internalNotes', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.leadCode, 4, 32)
+        && data.leadCode.matches('^LEAD-[A-Z0-9\\-]+$')
+        && data.leadType in ['consultation', 'contact', 'assessment']
+        && isBoundedString(data.firstName, 1, 80)
+        && isBoundedString(data.lastName, 1, 80)
+        && isBoundedString(data.companyName, 0, 140)
+        && isBoundedString(data.phone, 7, 30)
+        && isBoundedString(data.email, 5, 160)
+        && isBoundedString(data.website, 0, 240)
+        && isBoundedString(data.industry, 1, 100)
+        && isValidStringList(data.interestedServices, 15)
+        && isBoundedString(data.primaryChallenge, 0, 1000)
+        && data.preferredContactMethod in ['phone', 'email', 'text', 'either']
+        && isBoundedString(data.preferredDate, 0, 32)
+        && isBoundedString(data.preferredTime, 0, 32)
+        && isBoundedString(data.additionalInfo, 0, 2000)
+        && data.serviceInquiryConsent is bool
+        && data.marketingConsent is bool
+        && isBoundedString(data.consentTimestamp, 10, 64)
+        && isBoundedString(data.sourcePage, 1, 160)
+        && data.status in ['new', 'contacted', 'qualified', 'proposal_sent', 'converted', 'archived']
+        && data.temperature in ['unclassified', 'hot', 'warm', 'cold']
+        && data.appointmentStatus in ['none', 'pending', 'confirmed', 'rescheduled', 'completed', 'cancelled']
+        && isBoundedString(data.followUpDate, 0, 32)
+        && isBoundedString(data.internalNotes, 0, 4000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicLeadCreate(data) {
+      return isValidLeadData(data)
+        && data.serviceInquiryConsent == true
+        && data.status == 'new'
+        && data.temperature == 'unclassified'
+        && data.appointmentStatus in ['none', 'pending']
+        && data.followUpDate == ''
+        && data.internalNotes == ''
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    // Validation blueprint: VideoProjectRequest
+    function isValidVideoRequestData(data) {
+      return data.keys().hasAll([
+          'requestCode', 'customerName', 'businessName', 'email', 'phone',
+          'website', 'videoType', 'videoDuration', 'targetAudience',
+          'preferredPlatform', 'projectDescription', 'desiredCompletionDate',
+          'referenceMaterial', 'serviceInquiryConsent', 'marketingConsent',
+          'status', 'internalNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'requestCode', 'customerName', 'businessName', 'email', 'phone',
+          'website', 'videoType', 'videoDuration', 'targetAudience',
+          'preferredPlatform', 'projectDescription', 'desiredCompletionDate',
+          'referenceMaterial', 'serviceInquiryConsent', 'marketingConsent',
+          'status', 'internalNotes', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.requestCode, 4, 32)
+        && data.requestCode.matches('^VID-[A-Z0-9\\-]+$')
+        && isBoundedString(data.customerName, 1, 120)
+        && isBoundedString(data.businessName, 1, 140)
+        && isBoundedString(data.email, 5, 160)
+        && isBoundedString(data.phone, 7, 30)
+        && isBoundedString(data.website, 0, 240)
+        && isBoundedString(data.videoType, 1, 100)
+        && isBoundedString(data.videoDuration, 1, 60)
+        && isBoundedString(data.targetAudience, 1, 300)
+        && isBoundedString(data.preferredPlatform, 1, 100)
+        && isBoundedString(data.projectDescription, 10, 3000)
+        && isBoundedString(data.desiredCompletionDate, 0, 32)
+        && isBoundedString(data.referenceMaterial, 0, 500)
+        && data.serviceInquiryConsent is bool
+        && data.marketingConsent is bool
+        && data.status in ['new', 'reviewing', 'quoted', 'in_production', 'completed', 'archived']
+        && isBoundedString(data.internalNotes, 0, 4000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicVideoRequestCreate(data) {
+      return isValidVideoRequestData(data)
+        && data.serviceInquiryConsent == true
+        && data.status == 'new'
+        && data.internalNotes == ''
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    // Validation blueprint: WaitlistEntry
+    function isValidWaitlistData(data) {
+      return data.keys().hasAll([
+          'productId', 'productName', 'fullName', 'companyName',
+          'email', 'phone', 'notes', 'serviceInquiryConsent', 'marketingConsent', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'productId', 'productName', 'fullName', 'companyName',
+          'email', 'phone', 'notes', 'serviceInquiryConsent', 'marketingConsent', 'createdAt'
+        ])
+        && isBoundedString(data.productId, 1, 100)
+        && isBoundedString(data.productName, 1, 160)
+        && isBoundedString(data.fullName, 1, 120)
+        && isBoundedString(data.companyName, 0, 140)
+        && isBoundedString(data.email, 5, 160)
+        && isBoundedString(data.phone, 0, 30)
+        && isBoundedString(data.notes, 0, 1000)
+        && data.serviceInquiryConsent is bool
+        && data.serviceInquiryConsent == true
+        && data.marketingConsent is bool
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    // Validation blueprint: ManagedService
+    function isValidServiceData(data) {
+      return data.keys().hasAll(['slug', 'title', 'availability', 'shortDescription', 'featured', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'title', 'availability', 'shortDescription', 'featured', 'sortOrder', 'updatedAt'])
+        && isBoundedString(data.slug, 2, 100)
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && isBoundedString(data.title, 2, 160)
+        && data.availability in ['available_now', 'under_development', 'consultation_only']
+        && isBoundedString(data.shortDescription, 10, 600)
+        && data.featured is bool
+        && data.sortOrder is number
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // Validation blueprint: MarketplaceProduct
+    function isValidProductData(data) {
+      return data.keys().hasAll([
+          'name', 'category', 'description', 'features', 'priceDisplay',
+          'subscriptionFrequency', 'imageUrl', 'demoVideoUrl',
+          'availabilityStatus', 'checkoutEnabled', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'category', 'description', 'features', 'priceDisplay',
+          'subscriptionFrequency', 'imageUrl', 'demoVideoUrl',
+          'availabilityStatus', 'checkoutEnabled', 'updatedAt'
+        ])
+        && isBoundedString(data.name, 2, 160)
+        && isBoundedString(data.category, 2, 80)
+        && isBoundedString(data.description, 10, 1500)
+        && isValidStringList(data.features, 12)
+        && isBoundedString(data.priceDisplay, 0, 80)
+        && data.subscriptionFrequency in ['one_time', 'monthly', 'annual', 'custom', 'tbd']
+        && isBoundedString(data.imageUrl, 0, 500)
+        && isBoundedString(data.demoVideoUrl, 0, 500)
+        && data.availabilityStatus in ['coming_soon', 'waitlist', 'consultation_available', 'available']
+        && data.checkoutEnabled is bool
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // Validation blueprint: PortfolioVideo
+    function isValidPortfolioVideoData(data) {
+      return data.keys().hasAll(['title', 'category', 'description', 'embedUrl', 'thumbnailUrl', 'duration', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'category', 'description', 'embedUrl', 'thumbnailUrl', 'duration', 'published', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.title, 2, 160)
+        && isBoundedString(data.category, 2, 80)
+        && isBoundedString(data.description, 5, 1000)
+        && isBoundedString(data.embedUrl, 0, 500)
+        && isBoundedString(data.thumbnailUrl, 0, 500)
+        && isBoundedString(data.duration, 0, 32)
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // Validation blueprint: BlogArticle
+    function isValidArticleData(data) {
+      return data.keys().hasAll(['slug', 'title', 'category', 'excerpt', 'content', 'readTime', 'relatedServiceSlug', 'featured', 'published', 'publishedDate', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'title', 'category', 'excerpt', 'content', 'readTime', 'relatedServiceSlug', 'featured', 'published', 'publishedDate', 'updatedAt'])
+        && isBoundedString(data.slug, 2, 120)
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && isBoundedString(data.title, 5, 200)
+        && isBoundedString(data.category, 2, 80)
+        && isBoundedString(data.excerpt, 10, 500)
+        && isBoundedString(data.content, 50, 30000)
+        && isBoundedString(data.readTime, 2, 32)
+        && isBoundedString(data.relatedServiceSlug, 0, 100)
+        && data.featured is bool
+        && data.published is bool
+        && isBoundedString(data.publishedDate, 4, 32)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // Validation blueprint: VerifiedTestimonial
+    function isValidTestimonialData(data) {
+      return data.keys().hasAll(['authorName', 'role', 'companyName', 'quote', 'serviceUsed', 'verified', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['authorName', 'role', 'companyName', 'quote', 'serviceUsed', 'verified', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.authorName, 2, 120)
+        && isBoundedString(data.role, 2, 120)
+        && isBoundedString(data.companyName, 2, 140)
+        && isBoundedString(data.quote, 20, 1200)
+        && isBoundedString(data.serviceUsed, 0, 120)
+        && data.verified is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // Validation blueprint: PublicContent
+    function isValidPublicContentData(data) {
+      return data.keys().hasAll(['sectionKey', 'payload', 'updatedAt'])
+        && data.keys().hasOnly(['sectionKey', 'payload', 'updatedAt'])
+        && data.sectionKey in ['contact_info', 'pricing_config', 'legal_docs', 'analytics_public']
+        && data.payload is map
+        && data.payload.keys().size() <= 40
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // Validation blueprint: AdminIntegration
+    function isValidAdminIntegrationData(data) {
+      return data.keys().hasAll(['integrationKey', 'enabled', 'provider', 'endpointOrUrl', 'notes', 'updatedAt'])
+        && data.keys().hasOnly(['integrationKey', 'enabled', 'provider', 'endpointOrUrl', 'notes', 'updatedAt'])
+        && data.integrationKey in ['calendar_booking', 'crm_sync', 'email_notifications', 'payments_config']
+        && data.enabled is bool
+        && isBoundedString(data.provider, 0, 80)
+        && isBoundedString(data.endpointOrUrl, 0, 400)
+        && isBoundedString(data.notes, 0, 1000)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // Validation blueprint: AdminUser
+    function isValidAdminUserData(data) {
+      return data.keys().hasAll(['email', 'role', 'addedAt'])
+        && data.keys().hasOnly(['email', 'role', 'addedAt'])
+        && isBoundedString(data.email, 5, 160)
+        && data.role == 'admin'
+        && data.addedAt is timestamp;
+    }
+
+    // Startup connectivity probe document (no PII)
+    match /test/connection {
+      allow get: if true;
+      allow write: if false;
+    }
+
+    // Private PII: Leads
+    match /leads/{leadId} {
+      allow create: if isValidId(leadId) && isValidPublicLeadCreate(incoming());
+      allow get: if isValidId(leadId) && isAdmin();
+      allow list: if isBootstrapAdmin();
+      allow update: if isValidId(leadId)
+        && isValidLeadData(incoming())
+        && isAdmin()
+        && incoming().leadCode == existing().leadCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'temperature', 'appointmentStatus', 'followUpDate', 'internalNotes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(leadId) && isAdmin();
+    }
+
+    // Private PII: Video Project Requests
+    match /videoRequests/{requestId} {
+      allow create: if isValidId(requestId) && isValidPublicVideoRequestCreate(incoming());
+      allow get: if isValidId(requestId) && isAdmin();
+      allow list: if isBootstrapAdmin();
+      allow update: if isValidId(requestId)
+        && isValidVideoRequestData(incoming())
+        && isAdmin()
+        && incoming().requestCode == existing().requestCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'internalNotes', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // Private PII: Product Waitlist Entries
+    match /waitlistEntries/{entryId} {
+      allow create: if isValidId(entryId) && isValidWaitlistData(incoming());
+      allow get: if isValidId(entryId) && isAdmin();
+      allow list: if isBootstrapAdmin();
+      allow update: if false;
+      allow delete: if isValidId(entryId) && isAdmin();
+    }
+
+    // Public Catalog: AI Services
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isValidId(serviceId) && isValidServiceData(incoming()) && isAdmin();
+      allow update: if isValidId(serviceId)
+        && isValidServiceData(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'title', 'availability', 'shortDescription', 'featured', 'sortOrder', 'updatedAt']);
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    // Public Catalog: AI Products Marketplace
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isValidId(productId) && isValidProductData(incoming()) && isAdmin();
+      allow update: if isValidId(productId)
+        && isValidProductData(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'description', 'features', 'priceDisplay',
+          'subscriptionFrequency', 'imageUrl', 'demoVideoUrl',
+          'availabilityStatus', 'checkoutEnabled', 'updatedAt'
+        ]);
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Public Portfolio: AI Videos
+    match /portfolioVideos/{videoId} {
+      allow get: if isValidId(videoId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isBootstrapAdmin();
+      allow create: if isValidId(videoId) && isValidPortfolioVideoData(incoming()) && incoming().createdAt == request.time && isAdmin();
+      allow update: if isValidId(videoId)
+        && isValidPortfolioVideoData(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'description', 'embedUrl', 'thumbnailUrl', 'duration', 'published', 'updatedAt']);
+      allow delete: if isValidId(videoId) && isAdmin();
+    }
+
+    // Public Resources: Educational Articles
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isBootstrapAdmin();
+      allow create: if isValidId(articleId) && isValidArticleData(incoming()) && isAdmin();
+      allow update: if isValidId(articleId)
+        && isValidArticleData(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'category', 'excerpt', 'content', 'readTime',
+          'relatedServiceSlug', 'featured', 'published', 'publishedDate', 'updatedAt'
+        ]);
+      allow delete: if isValidId(articleId) && isAdmin();
+    }
+
+    // Public Proof: Verified Testimonials only
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (existing().verified == true || isAdmin());
+      allow list: if resource.data.verified == true || isBootstrapAdmin();
+      allow create: if isValidId(testimonialId) && isValidTestimonialData(incoming()) && incoming().createdAt == request.time && isAdmin();
+      allow update: if isValidId(testimonialId)
+        && isValidTestimonialData(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['authorName', 'role', 'companyName', 'quote', 'serviceUsed', 'verified', 'updatedAt']);
+      allow delete: if isValidId(testimonialId) && isAdmin();
+    }
+
+    // Public Site Configuration (contact info, pricing tiers, legal drafts, analytics IDs)
+    match /publicContent/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if true;
+      allow create: if isValidId(docId) && isValidPublicContentData(incoming()) && isAdmin();
+      allow update: if isValidId(docId)
+        && isValidPublicContentData(incoming())
+        && isAdmin()
+        && incoming().sectionKey == existing().sectionKey
+        && incoming().diff(existing()).affectedKeys().hasOnly(['payload', 'updatedAt']);
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // Admin-Only Integration Configurations
+    match /adminIntegrations/{docId} {
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isBootstrapAdmin();
+      allow create: if isValidId(docId) && isValidAdminIntegrationData(incoming()) && isAdmin();
+      allow update: if isValidId(docId)
+        && isValidAdminIntegrationData(incoming())
+        && isAdmin()
+        && incoming().integrationKey == existing().integrationKey
+        && incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'provider', 'endpointOrUrl', 'notes', 'updatedAt']);
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // Authorized Admin Directory
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow list: if isBootstrapAdmin();
+      allow create: if isValidId(uid) && isValidAdminUserData(incoming()) && incoming().addedAt == request.time && isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+  }
+}
