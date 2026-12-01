@@ -13,7 +13,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
-const isProduction = process.env.NODE_ENV === 'production';
+const distIndexPath = path.resolve(__dirname, 'dist', 'index.html');
+const isProduction =
+  process.env.NODE_ENV === 'production' ||
+  (process.env.NODE_ENV !== 'development' && fs.existsSync(distIndexPath));
 
 // Simple in-memory IP rate limiter for public form submissions
 interface RateLimitBucket {
@@ -131,7 +134,13 @@ function isSafeWebhookUrl(rawUrl: string): boolean {
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
   app.use(express.json({ limit: '64kb' }));
 
   // Health check
@@ -270,20 +279,48 @@ async function startServer() {
     });
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir, { index: false }));
+    const cachedTemplate = fs.readFileSync(distIndexPath, 'utf-8');
+
+    app.use(
+      '/assets',
+      express.static(path.resolve(distDir, 'assets'), {
+        maxAge: '1y',
+        immutable: true,
+      })
+    );
+    app.use(
+      express.static(distDir, {
+        index: false,
+        maxAge: '1h',
+      })
+    );
 
     app.get('*', (req, res) => {
-      const templatePath = path.resolve(distDir, 'index.html');
-      const template = fs.readFileSync(templatePath, 'utf-8');
       const pathname = req.path || '/';
-      const html = injectRouteSeoHtml(template, pathname, getBaseUrl(req));
-      res.status(200).set({ 'Content-Type': 'text/html' }).end(html);
+      const html = injectRouteSeoHtml(cachedTemplate, pathname, getBaseUrl(req));
+      res
+        .status(200)
+        .set({
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-cache',
+        })
+        .end(html);
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`AI Services Near Me server running on http://0.0.0.0:${PORT}`);
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(
+      `AI Services Near Me server running (${isProduction ? 'production' : 'development'}) on http://0.0.0.0:${PORT}`
+    );
   });
+
+  const shutdown = () => {
+    server.close(() => {
+      process.exit(0);
+    });
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
 void startServer();

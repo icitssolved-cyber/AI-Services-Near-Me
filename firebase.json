@@ -1,0 +1,6 @@
+{
+  "firestore": {
+    "database": "ai-studio-aiservicesnearm-2d5893e0-d85d-457e-bc83-ddbd76076a48",
+    "rules": "firestore.rules"
+  }
+}

@@ -1,6 +1,6 @@
-import { SERVICES_CATALOG } from './servicesData';
-import { INDUSTRIES_CATALOG } from './industriesData';
-import { INITIAL_ARTICLES } from './articlesData';
+import { SERVICES_CATALOG } from './servicesData.ts';
+import { INDUSTRIES_CATALOG } from './industriesData.ts';
+import { INITIAL_ARTICLES } from './articlesData.ts';
 
 export interface SeoRouteMeta {
   path: string;

@@ -48,13 +48,31 @@
 
 ---
 
-## Deployment Instructions (Google Cloud Run / AI Studio)
+## Deployment Instructions (AI Studio, Google Cloud Run & Firebase)
 
-1. Ensure `firebase-applet-config.json` points to your production Firebase project and `firestore.rules` have been deployed (`firebase deploy --only firestore:rules` or via AI Studio Deploy Rules).
-2. Build the client bundle with `npm run build`.
-3. Deploy the container running `npm start` (`NODE_ENV=production tsx server.ts`) listening on `PORT=3000` (or Cloud Run's injected `PORT`).
-4. Map your custom domain `aiservicesnearme.com` and set `APP_URL="https://aiservicesnearme.com"` in your Cloud Run service environment variables.
-5. Add `aiservicesnearme.com` to **Firebase Console -> Authentication -> Settings -> Authorized domains** so Google Sign-In works on the custom domain.
+This project is preconfigured for production deployment using native Node 22 (`node server.ts`), a multi-stage `Dockerfile`, and Firebase CLI configuration (`firebase.json` + `.firebaserc`):
+
+### Option A: Deploy Directly from Google AI Studio (Fastest)
+1. Click **Deploy** in AI Studio to publish the app to Google Cloud Run (automatically runs `npm run build` and starts the production server with `npm start` -> `node server.ts`).
+2. Firestore security rules (`firestore.rules`) are already deployed to Firebase project `gen-lang-client-0203721111` (database `ai-studio-aiservicesnearm-2d5893e0-d85d-457e-bc83-ddbd76076a48`).
+
+### Option B: Standalone Google Cloud Run Deployment (`gcloud` + `Dockerfile`)
+1. Deploy Firestore rules (if deploying from a local terminal):
+   ```bash
+   firebase deploy --only firestore:rules
+   ```
+2. Build and deploy to Google Cloud Run using the included `Dockerfile`:
+   ```bash
+   gcloud run deploy ai-services-near-me \
+     --source . \
+     --region us-east1 \
+     --allow-unauthenticated \
+     --set-env-vars "NODE_ENV=production,APP_URL=https://aiservicesnearme.com"
+   ```
+
+### Custom Domain & Authentication Setup
+1. Map `aiservicesnearme.com` (and `www.aiservicesnearme.com`) in **Cloud Run -> Domain Mappings** and set `APP_URL="https://aiservicesnearme.com"`.
+2. Add `aiservicesnearme.com` and your Cloud Run URL to **Firebase Console -> Authentication -> Settings -> Authorized domains** so Google Sign-In works on `/admin`.
 
 ---
 
